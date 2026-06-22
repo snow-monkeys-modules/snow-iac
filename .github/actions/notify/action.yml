@@ -1,0 +1,139 @@
+name: Notify
+
+on:
+  workflow_call:
+    inputs:
+      snow-host-url:
+        required: false
+        type: string
+        default: 'publish.localconnectorsapp.com'
+      snow-token:
+        required: false
+        type: string
+        default: 'snow-123'
+      provider:
+        required: false
+        type: string
+        default: 'local'
+      name:
+        required: false
+        type: string
+        default: ''
+      type:
+        required: true
+        type: string
+      extras:
+        required: false
+        type: string
+        default: ''
+      metadata:
+        required: false
+        type: string
+        default: "[ orphan ]"
+      url:
+        required: false
+        type: string
+        default: ''
+      urlPath:
+        required: false
+        type: string
+        default: ''
+      port:
+        required: false
+        type: string
+        default: ''
+      image:
+        required: false
+        type: string
+        default: ''
+      image-tag:
+        required: false
+        type: string
+        default: ''
+      status:
+        required: false
+        type: string
+        default: ''
+      payload:
+        required: false
+        type: string
+        default: ''
+      environment:
+        required: false
+        type: string
+        default: ''
+      registry:
+        required: false
+        type: string
+        default: ''
+      notes:
+        required: false
+        type: string
+        default: ''
+      healthCheckUrl:
+        required: false
+        type: string
+        default: ''
+      healthCheckTime:
+        required: false
+        type: string
+        default: ''
+      livenessType:
+        required: false
+        type: string
+        default: ''
+      livenessStatus:
+        required: false
+        type: string
+        default: ''
+      livenessResponse:
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  notify-snow:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: notify snow monkeys
+        run: |
+          echo "notify snow monkeys"
+
+      - name: Notify deployment
+        continue-on-error: true
+        run: |
+          echo "------ create new deployment record ------"
+          RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -d "{\"snowToken\": \"${{inputs.snow-token}}\", \
+          \"actor\": \"${{github.actor}}\", \
+          \"actorId\": \"${{github.actor_id}}\", \
+          \"email\": \"${{ github.actor }}@users.noreply.github.com\", \
+          \"snowType\": \"${{inputs.type}}\", \
+          \"sha\": \"${{github.sha}}\", \
+          \"snowName\": \"${{inputs.name}}\", \
+          \"provider\": \"${{inputs.provider}}\", \
+          \"repository\": \"${{ github.repository }}\", \
+          \"repositoryOwner\": \"${{github.repository_owner}}\", \
+          \"status\": \"${{inputs.status}}\", \
+          \"payload\": \"${{inputs.payload}}\", \
+          \"environment\": \"${{inputs.environment}}\", \
+          \"url\": \"${{inputs.url}}\", \
+          \"urlPath\": \"${{inputs.urlPath}}\", \
+          \"tabName\": \"Main Tab\", \
+          \"tabId\": \"1\", \
+          \"port\": \"${{inputs.port}}\", \
+          \"image\": \"${{inputs.image}}\", \
+          \"registry\": \"${{inputs.registry}}\", \
+          \"notes\": \"${{inputs.notes}}\", \
+          \"extras\": \"${{inputs.extras}}\", \
+          \"description\": \"${{inputs.description}}\", \
+          \"healthCheckUrl\": \"${{inputs.healthCheckUrl}}\", \
+          \"healthCheckTime\": \"${{inputs.healthCheckTime}}\", \
+          \"livenessType\": \"${{inputs.livenessType}}\", \
+          \"livenessStatus\": \"${{inputs.livenessStatus}}\", \
+          \"livenessResponse\": \"${{inputs.livenessResponse}}\" \
+          }" \
+          ${{inputs.snow-host-url}}:8080/connectors/publish-snow-deployment)
+          echo "$RESPONSE"

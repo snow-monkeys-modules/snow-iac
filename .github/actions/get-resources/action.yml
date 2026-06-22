@@ -1,0 +1,40 @@
+name: Notify
+
+on:
+  workflow_call:
+    inputs:
+      snow-host-url:
+        required: false
+        type: string
+        default: 'publish.localconnectorsapp.com'
+      resource-name:
+        required: false
+        type: string
+        default: ''
+    outputs:
+      response:
+        description: 'The response from snow monkeys'
+        value: ${{ jobs.notify-snow.outputs.response }}
+
+jobs:
+  notify-snow:
+    runs-on: ubuntu-22.04
+    outputs:
+      response: ${{ steps.get-resource.outputs.response }}
+
+    steps:
+      - name: get resource from snow monkeys
+        run: |
+          echo "get resource from snow monkeys"
+
+      - name: Get resource from snow monkeys
+        id: get-resource
+        continue-on-error: true
+        run: |
+          echo "------ get resource name ------"
+          RESPONSE=$(curl -s -X GET \
+          -H "Content-Type: application/json" \
+          ${{inputs.snow-host-url}}:8080/connectors/get-snow-url?snow_name=${{inputs.resource-name}})
+          echo "$RESPONSE"
+          NAME=$(echo "$RESPONSE" | jq -r '.url')
+          echo "response=$NAME" >> "$GITHUB_OUTPUT"
