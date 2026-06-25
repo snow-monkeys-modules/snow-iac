@@ -4,3 +4,4 @@
 .astro
 .DS_Store
 INTERNAL.md
+*.code-workspace

@@ -1,139 +1,140 @@
 name: Notify
+description: Notify snow dashboard
+author: Yabin Monroy
 
-on:
-  workflow_call:
-    inputs:
-      snow-host-url:
-        required: false
-        type: string
-        default: 'publish.localconnectorsapp.com'
-      snow-token:
-        required: false
-        type: string
-        default: 'snow-123'
-      provider:
-        required: false
-        type: string
-        default: 'local'
-      name:
-        required: false
-        type: string
-        default: ''
-      type:
-        required: true
-        type: string
-      extras:
-        required: false
-        type: string
-        default: ''
-      metadata:
-        required: false
-        type: string
-        default: "[ orphan ]"
-      url:
-        required: false
-        type: string
-        default: ''
-      urlPath:
-        required: false
-        type: string
-        default: ''
-      port:
-        required: false
-        type: string
-        default: ''
-      image:
-        required: false
-        type: string
-        default: ''
-      image-tag:
-        required: false
-        type: string
-        default: ''
-      status:
-        required: false
-        type: string
-        default: ''
-      payload:
-        required: false
-        type: string
-        default: ''
-      environment:
-        required: false
-        type: string
-        default: ''
-      registry:
-        required: false
-        type: string
-        default: ''
-      notes:
-        required: false
-        type: string
-        default: ''
-      healthCheckUrl:
-        required: false
-        type: string
-        default: ''
-      healthCheckTime:
-        required: false
-        type: string
-        default: ''
-      livenessType:
-        required: false
-        type: string
-        default: ''
-      livenessStatus:
-        required: false
-        type: string
-        default: ''
-      livenessResponse:
-        required: false
-        type: string
-        default: ''
+inputs:
+  snow-host-url:
+    required: false
+    description: 'Snow dashboard host URL'
+    default: 'publish.localconnectorsapp.com'
+  snow-token:
+    required: false
+    description: 'Snow authentication token'
+    default: 'snow-123'
+  provider:
+    required: false
+    description: 'Cloud provider (e.g. local, aws, gcp)'
+    default: 'local'
+  name:
+    required: false
+    description: 'Deployment name'
+    default: ''
+  type:
+    required: false
+    description: 'Deployment type'
+    default: ''
+  extras:
+    required: false
+    description: 'Extra metadata as JSON string'
+    default: ''
+  metadata:
+    required: false
+    description: 'Deployment metadata tags'
+    default: "[ orphan ]"
+  url:
+    required: false
+    description: 'Deployment URL'
+    default: ''
+  urlPath:
+    required: false
+    description: 'URL path suffix'
+    default: ''
+  port:
+    required: false
+    description: 'Service port'
+    default: ''
+  image:
+    required: false
+    description: 'Docker image name'
+    default: ''
+  image-tag:
+    required: false
+    description: 'Docker image tag'
+    default: ''
+  status:
+    required: false
+    description: 'Deployment status'
+    default: ''
+  payload:
+    required: false
+    description: 'Additional payload data'
+    default: ''
+  environment:
+    required: false
+    description: 'Target environment (e.g. staging, production)'
+    default: ''
+  registry:
+    required: false
+    description: 'Container registry URL'
+    default: ''
+  notes:
+    required: false
+    description: 'Deployment notes'
+    default: ''
+  healthCheckUrl:
+    required: false
+    description: 'Health check endpoint URL'
+    default: ''
+  healthCheckTime:
+    required: false
+    description: 'Health check timestamp'
+    default: ''
+  livenessType:
+    required: false
+    description: 'Liveness probe type'
+    default: ''
+  livenessStatus:
+    required: false
+    description: 'Liveness probe status'
+    default: ''
+  livenessResponse:
+    required: false
+    description: 'Liveness probe response'
+    default: ''
 
-jobs:
-  notify-snow:
-    runs-on: ubuntu-22.04
+runs:
+  using: "composite"
+  steps:
+    - name: notify snow monkeys
+      shell: bash
+      run: |
+        echo "notify snow monkeys"
 
-    steps:
-      - name: notify snow monkeys
-        run: |
-          echo "notify snow monkeys"
-
-      - name: Notify deployment
-        continue-on-error: true
-        run: |
-          echo "------ create new deployment record ------"
-          RESPONSE=$(curl -s -X POST \
-          -H "Content-Type: application/json" \
-          -d "{\"snowToken\": \"${{inputs.snow-token}}\", \
-          \"actor\": \"${{github.actor}}\", \
-          \"actorId\": \"${{github.actor_id}}\", \
-          \"email\": \"${{ github.actor }}@users.noreply.github.com\", \
-          \"snowType\": \"${{inputs.type}}\", \
-          \"sha\": \"${{github.sha}}\", \
-          \"snowName\": \"${{inputs.name}}\", \
-          \"provider\": \"${{inputs.provider}}\", \
-          \"repository\": \"${{ github.repository }}\", \
-          \"repositoryOwner\": \"${{github.repository_owner}}\", \
-          \"status\": \"${{inputs.status}}\", \
-          \"payload\": \"${{inputs.payload}}\", \
-          \"environment\": \"${{inputs.environment}}\", \
-          \"url\": \"${{inputs.url}}\", \
-          \"urlPath\": \"${{inputs.urlPath}}\", \
-          \"tabName\": \"Main Tab\", \
-          \"tabId\": \"1\", \
-          \"port\": \"${{inputs.port}}\", \
-          \"image\": \"${{inputs.image}}\", \
-          \"registry\": \"${{inputs.registry}}\", \
-          \"notes\": \"${{inputs.notes}}\", \
-          \"extras\": \"${{inputs.extras}}\", \
-          \"description\": \"${{inputs.description}}\", \
-          \"healthCheckUrl\": \"${{inputs.healthCheckUrl}}\", \
-          \"healthCheckTime\": \"${{inputs.healthCheckTime}}\", \
-          \"livenessType\": \"${{inputs.livenessType}}\", \
-          \"livenessStatus\": \"${{inputs.livenessStatus}}\", \
-          \"livenessResponse\": \"${{inputs.livenessResponse}}\" \
-          }" \
-          ${{inputs.snow-host-url}}:8080/connectors/publish-snow-deployment)
-          echo "$RESPONSE"
+    - name: Notify deployment
+      continue-on-error: true
+      shell: bash
+      run: |
+        echo "------ create new deployment record ------"
+        RESPONSE=$(curl -s -X POST \
+        -H "Content-Type: application/json" \
+        -d "{\"snowToken\": \"${{ inputs.snow-token }}\", \
+        \"actor\": \"${{ github.actor }}\", \
+        \"actorId\": \"${{ github.actor_id }}\", \
+        \"email\": \"${{ github.actor }}@users.noreply.github.com\", \
+        \"snowType\": \"${{ inputs.type }}\", \
+        \"sha\": \"${{ github.sha }}\", \
+        \"snowName\": \"${{ inputs.name }}\", \
+        \"provider\": \"${{ inputs.provider }}\", \
+        \"repository\": \"${{ github.repository }}\", \
+        \"repositoryOwner\": \"${{ github.repository_owner }}\", \
+        \"status\": \"${{ inputs.status }}\", \
+        \"payload\": \"${{ inputs.payload }}\", \
+        \"environment\": \"${{ inputs.environment }}\", \
+        \"url\": \"${{ inputs.url }}\", \
+        \"urlPath\": \"${{ inputs.urlPath }}\", \
+        \"tabName\": \"Main Tab\", \
+        \"tabId\": \"1\", \
+        \"port\": \"${{ inputs.port }}\", \
+        \"image\": \"${{ inputs.image }}\", \
+        \"registry\": \"${{ inputs.registry }}\", \
+        \"notes\": \"${{ inputs.notes }}\", \
+        \"extras\": \"${{ inputs.extras }}\", \
+        \"description\": \"${{ inputs.description }}\", \
+        \"healthCheckUrl\": \"${{ inputs.healthCheckUrl }}\", \
+        \"healthCheckTime\": \"${{ inputs.healthCheckTime }}\", \
+        \"livenessType\": \"${{ inputs.livenessType }}\", \
+        \"livenessStatus\": \"${{ inputs.livenessStatus }}\", \
+        \"livenessResponse\": \"${{ inputs.livenessResponse }}\" \
+        }" \
+        ${{ inputs.snow-host-url }}:8080/connectors/publish-snow-deployment)
+        echo "$RESPONSE"
