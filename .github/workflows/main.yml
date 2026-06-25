@@ -3,7 +3,7 @@ name: Notify
 on:
   workflow_call:
     inputs:
-      snow-type:
+      workflow-type:
         required: false
         type: string
         default: 'notify'
@@ -105,7 +105,7 @@ jobs:
 
       - uses: snow-monkeys-modules/snow-iac/.github/actions/notify@main
         id: notify
-        if: ${{ inputs.snow-type == 'notify' }}
+        if: ${{ inputs.workflow-type == 'notify' }}
         with:
           snow-host-url: ${{ inputs.snow-host-url }}
           snow-token: ${{ inputs.snow-token }}
