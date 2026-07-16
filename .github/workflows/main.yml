@@ -10,7 +10,7 @@ on:
       snow-host-url:
         required: false
         type: string
-        default: 'publish.localconnectorsapp.com'
+        default: 'snow-monkeys.com'
       snow-token:
         required: false
         type: string
@@ -74,23 +74,23 @@ on:
         required: false
         type: string
         default: ''
-      healthCheckUrl:
+      health-url:
         required: false
         type: string
         default: ''
-      healthCheckTime:
+      health-check-time:
         required: false
         type: string
         default: ''
-      livenessType:
+      liveness-type:
         required: false
         type: string
         default: ''
-      livenessStatus:
+      liveness-status:
         required: false
         type: string
         default: ''
-      livenessResponse:
+      liveness-response:
         required: false
         type: string
         default: ''
@@ -124,10 +124,18 @@ jobs:
           environment: ${{ inputs.environment }}
           registry: ${{ inputs.registry }}
           notes: ${{ inputs.notes }}
-          healthCheckUrl: ${{ inputs.healthCheckUrl }}
-          healthCheckTime: ${{ inputs.healthCheckTime }}
-          livenessType: ${{ inputs.livenessType }}
-          livenessStatus: ${{ inputs.livenessStatus }}
-          livenessResponse: ${{ inputs.livenessResponse }}
+          health-url: ${{ inputs.health-url }}
+          health-check-time: ${{ inputs.health-check-time }}
+          liveness-type: ${{ inputs.liveness-type }}
+          liveness-status: ${{ inputs.liveness-status }}
+          liveness-response: ${{ inputs.liveness-response }}
         
-       
+      - uses: snow-monkeys-modules/snow-iac/.github/actions/health@main
+        id: health
+        if: ${{ inputs.workflow-type == 'health' }}
+        with:
+          health-url: ${{ inputs.health-url }}
+          snow-host-url: ${{ inputs.snow-host-url }}
+          snow-name: ${{ inputs.name }}
+          snow-token: ${{ inputs.snow-token }}
+          

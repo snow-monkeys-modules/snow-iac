@@ -6,7 +6,10 @@ on:
       health-url:
         required: true
         type: string
-      snow-dashboard-url:
+      snow-host-url:
+        required: true
+        type: string
+      snow-name:
         required: true
         type: string
     secrets:
@@ -25,8 +28,8 @@ jobs:
         echo "add record to cron queue"
         curl -X POST \
         -H "Content-Type: application/json" \
-        -d "{\"repository-name\": \"${{github.repository}}\", \"health-url\": \"${{inputs.health-url}}\", \"snow-dashboard-url\": \"${{inputs.snow-dashboard-url}}\" }" \
-        http://65.109.233.99:3001/queue
+        -d "{ \"health-url\": \"${{inputs.health-url}}\", \"snow-host-url\": \"${{inputs.snow-host-url}}:8080\", \"snow-name\": \"${{inputs.snow-name}}\" }" \
+        ${{inputs.snow-host-url}}:4001/queue
         
         
         
