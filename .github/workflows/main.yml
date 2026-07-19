@@ -24,7 +24,7 @@ on:
         type: string
         default: ''
       type:
-        required: true
+        required: false
         type: string
       extras:
         required: false
