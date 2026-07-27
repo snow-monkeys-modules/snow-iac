@@ -1,13 +1,21 @@
-name: Notify
+name: Get url from snow name and actor id
 
 on:
   workflow_call:
     inputs:
-      snow-host-url:
+      snow_host_url:
         required: false
         type: string
-        default: 'publish.localconnectorsapp.com'
-      resource-name:
+        default: 'snow-monkeys.com'
+      resource_name:
+        required: false
+        type: string
+        default: ''
+      actor_id:
+        required: false
+        type: string
+        default: ''
+      git_type:
         required: false
         type: string
         default: ''
@@ -34,7 +42,7 @@ jobs:
           echo "------ get resource name ------"
           RESPONSE=$(curl -s -X GET \
           -H "Content-Type: application/json" \
-          ${{inputs.snow-host-url}}:8080/connectors/get-snow-url?snow_name=${{inputs.resource-name}})
+          ${{inputs.snow_host_url}}:8080/connectors/get-snow-url?snowName=${{inputs.resource_name}}&actorId=${{inputs.actor_id}}&gitType=${{inputs.git_type}}
           echo "$RESPONSE"
           NAME=$(echo "$RESPONSE" | jq -r '.url')
           echo "response=$NAME" >> "$GITHUB_OUTPUT"

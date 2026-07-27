@@ -3,11 +3,11 @@ description: Notify snow dashboard
 author: Yabin Monroy
 
 inputs:
-  snow-host-url:
+  snow_host_url:
     required: false
     description: 'Snow dashboard host URL'
     default: 'publish.localconnectorsapp.com'
-  snow-token:
+  snow_token:
     required: false
     description: 'Snow authentication token'
     default: 'snow-123'
@@ -19,6 +19,16 @@ inputs:
     required: false
     description: 'Deployment name'
     default: ''
+  actor_id:
+    required: true
+    type: string
+  actor_name:
+    required: false
+    type: string
+    default: ''
+  git_type:
+    required: true
+    type: string
   type:
     required: false
     description: 'Deployment type'
@@ -35,7 +45,7 @@ inputs:
     required: false
     description: 'Deployment URL'
     default: ''
-  urlPath:
+  url_path:
     required: false
     description: 'URL path suffix'
     default: ''
@@ -47,7 +57,7 @@ inputs:
     required: false
     description: 'Docker image name'
     default: ''
-  image-tag:
+  image_tag:
     required: false
     description: 'Docker image tag'
     default: ''
@@ -71,23 +81,23 @@ inputs:
     required: false
     description: 'Deployment notes'
     default: ''
-  healthCheckUrl:
+  health_url:
     required: false
     description: 'Health check endpoint URL'
     default: ''
-  healthCheckTime:
+  health_check_time:
     required: false
     description: 'Health check timestamp'
     default: ''
-  livenessType:
+  liveness_type:
     required: false
     description: 'Liveness probe type'
     default: ''
-  livenessStatus:
+  liveness_status:
     required: false
     description: 'Liveness probe status'
     default: ''
-  livenessResponse:
+  liveness_response:
     required: false
     description: 'Liveness probe response'
     default: ''
@@ -107,9 +117,10 @@ runs:
         echo "------ create new deployment record ------"
         RESPONSE=$(curl -s -X POST \
         -H "Content-Type: application/json" \
-        -d "{\"snowToken\": \"${{ inputs.snow-token }}\", \
-        \"actor\": \"${{ github.actor }}\", \
-        \"actorId\": \"${{ github.actor_id }}\", \
+        -d "{\"snowToken\": \"${{ inputs.snow_token }}\", \
+        \"actor\": \"${{ inputs.actor_name }}\", \
+        \"actorId\": \"${{ inputs.actor_id }}\", \
+        \"gitType\": \"${{ inputs.git_type }}\", \
         \"email\": \"${{ github.actor }}@users.noreply.github.com\", \
         \"snowType\": \"${{ inputs.type }}\", \
         \"sha\": \"${{ github.sha }}\", \
@@ -121,20 +132,21 @@ runs:
         \"payload\": \"${{ inputs.payload }}\", \
         \"environment\": \"${{ inputs.environment }}\", \
         \"url\": \"${{ inputs.url }}\", \
-        \"urlPath\": \"${{ inputs.urlPath }}\", \
+        \"urlPath\": \"${{ inputs.url_path }}\", \
         \"tabName\": \"Main Tab\", \
         \"tabId\": \"1\", \
         \"port\": \"${{ inputs.port }}\", \
         \"image\": \"${{ inputs.image }}\", \
+        \"imageTag\": \"${{ inputs.image_tag }}\", \
         \"registry\": \"${{ inputs.registry }}\", \
         \"notes\": \"${{ inputs.notes }}\", \
         \"extras\": \"${{ inputs.extras }}\", \
         \"description\": \"${{ inputs.description }}\", \
-        \"healthCheckUrl\": \"${{ inputs.healthCheckUrl }}\", \
-        \"healthCheckTime\": \"${{ inputs.healthCheckTime }}\", \
-        \"livenessType\": \"${{ inputs.livenessType }}\", \
-        \"livenessStatus\": \"${{ inputs.livenessStatus }}\", \
-        \"livenessResponse\": \"${{ inputs.livenessResponse }}\" \
+        \"healthCheckUrl\": \"${{ inputs.health_url }}\", \
+        \"healthCheckTime\": \"${{ inputs.health_check_time }}\", \
+        \"livenessType\": \"${{ inputs.liveness_type }}\", \
+        \"livenessStatus\": \"${{ inputs.liveness_status }}\", \
+        \"livenessResponse\": \"${{ inputs.liveness_response }}\" \
         }" \
-        ${{ inputs.snow-host-url }}:8080/connectors/publish-snow-deployment)
+        ${{ inputs.snow_host_url }}:8080/connectors/publish-snow-deployment)
         echo "$RESPONSE"

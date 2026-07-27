@@ -3,15 +3,15 @@ name: Notify
 on:
   workflow_call:
     inputs:
-      workflow-type:
+      workflow_type:
         required: false
         type: string
         default: 'notify'
-      snow-host-url:
+      snow_host_url:
         required: false
         type: string
         default: 'snow-monkeys.com'
-      snow-token:
+      snow_token:
         required: false
         type: string
         default: 'snow-123'
@@ -20,6 +20,18 @@ on:
         type: string
         default: 'local'
       name:
+        required: false
+        type: string
+        default: ''
+      actor_id:
+        required: false
+        type: string
+        default: ''
+      actor_name:
+        required: false
+        type: string
+        default: ''
+      git_type:
         required: false
         type: string
         default: ''
@@ -38,7 +50,7 @@ on:
         required: false
         type: string
         default: ''
-      urlPath:
+      url_path:
         required: false
         type: string
         default: ''
@@ -50,7 +62,7 @@ on:
         required: false
         type: string
         default: ''
-      image-tag:
+      image_tag:
         required: false
         type: string
         default: ''
@@ -74,23 +86,27 @@ on:
         required: false
         type: string
         default: ''
-      health-url:
+      health_url:
         required: false
         type: string
         default: ''
-      health-check-time:
+      health_check_time:
         required: false
         type: string
         default: ''
-      liveness-type:
+      liveness_type:
         required: false
         type: string
         default: ''
-      liveness-status:
+      liveness_status:
         required: false
         type: string
         default: ''
-      liveness-response:
+      liveness_response:
+        required: false
+        type: string
+        default: ''
+      resource_name:
         required: false
         type: string
         default: ''
@@ -105,37 +121,50 @@ jobs:
 
       - uses: snow-monkeys-modules/snow-iac/.github/actions/notify@main
         id: notify
-        if: ${{ inputs.workflow-type == 'notify' }}
+        if: ${{ inputs.workflow_type == 'notify' }}
         with:
-          snow-host-url: ${{ inputs.snow-host-url }}
-          snow-token: ${{ inputs.snow-token }}
+          snow_host_url: ${{ inputs.snow_host_url }}
+          snow_token: ${{ inputs.snow_token }}
           provider:  ${{ inputs.provider }}
           name: ${{ inputs.name }}
           type: ${{ inputs.type }}
+          actor_id: ${{ inputs.actor_id }}
+          actor_name: ${{ inputs.actor_name }}
+          git_type: ${{ inputs.git_type }}
           extras: ${{ inputs.extras }}
           metadata: ${{ inputs.metadata }}
           url: ${{ inputs.url }}
-          urlPath: ${{ inputs.urlPath }}
+          url_path: ${{ inputs.url_path }}
           port: ${{ inputs.port }}
           image: ${{ inputs.image }}
-          image-tag: ${{ inputs.image-tag }}
-          status: ${{ inputs. status }}
+          image_tag: ${{ inputs.image_tag }}
+          status: ${{ inputs.status }}
           payload: ${{ inputs.payload }}
           environment: ${{ inputs.environment }}
           registry: ${{ inputs.registry }}
           notes: ${{ inputs.notes }}
-          health-url: ${{ inputs.health-url }}
-          health-check-time: ${{ inputs.health-check-time }}
-          liveness-type: ${{ inputs.liveness-type }}
-          liveness-status: ${{ inputs.liveness-status }}
-          liveness-response: ${{ inputs.liveness-response }}
+          health_url: ${{ inputs.health_url }}
+          health_check_time: ${{ inputs.health_check_time }}
+          liveness_type: ${{ inputs.liveness_type }}
+          liveness_status: ${{ inputs.liveness_status }}
+          liveness_response: ${{ inputs.liveness_response }}
         
       - uses: snow-monkeys-modules/snow-iac/.github/actions/health@main
         id: health
-        if: ${{ inputs.workflow-type == 'health' }}
+        if: ${{ inputs.workflow_type == 'health' }}
         with:
-          health-url: ${{ inputs.health-url }}
-          snow-host-url: ${{ inputs.snow-host-url }}
-          snow-name: ${{ inputs.name }}
-          snow-token: ${{ inputs.snow-token }}
-          
+          health_url: ${{ inputs.health_url }}
+          snow_host_url: ${{ inputs.snow_host_url }}
+          snow_name: ${{ inputs.name }}
+          snow_token: ${{ inputs.snow_token }}
+          actor_id: ${{ inputs.actor_id }}
+          git_type: ${{ inputs.git_type }}
+
+      - uses: snow-monkeys-modules/snow-iac/.github/actions/get-resources@main
+        id: get-resources
+        if: ${{ inputs.workflow_type == 'get-resources' }}
+        with:
+          resource_name: ${{ inputs.resource_name }}
+          snow_host_url: ${{ inputs.snow_host_url }}
+          actor_id: ${{ inputs.actor_id }}
+          git_type: ${{ inputs.git_type }}

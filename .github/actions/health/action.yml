@@ -3,17 +3,23 @@ name: Notify Health Check to Snow Dashboard
 on:
   workflow_call:
     inputs:
-      health-url:
+      health_url:
         required: true
         type: string
-      snow-host-url:
+      snow_host_url:
         required: true
         type: string
-      snow-name:
+      snow_name:
+        required: true
+        type: string
+      actor_id:
+        required: true
+        type: string
+      git_type:
         required: true
         type: string
     secrets:
-      snow-token:
+      snow_token:
         required: false
 
 jobs:
@@ -28,8 +34,8 @@ jobs:
         echo "add record to cron queue"
         curl -X POST \
         -H "Content-Type: application/json" \
-        -d "{ \"health-url\": \"${{inputs.health-url}}\", \"snow-host-url\": \"${{inputs.snow-host-url}}:8080\", \"snow-name\": \"${{inputs.snow-name}}\" }" \
-        ${{inputs.snow-host-url}}:4001/queue
+        -d "{ \"healthUrl\": \"${{inputs.health_url}}\", \"snowHostUrl\": \"${{inputs.snow_host_url}}:8080\", \"snowName\": \"${{inputs.snow_name}}\", \"actorId\": \"${{inputs.actor_id}}\", \"gitType\": \"${{inputs.git_type}}\" }" \
+        ${{inputs.snow_host_url}}:4001/queue
         
         
         
@@ -38,7 +44,7 @@ jobs:
 #        continue-on-error: true
 #        run: |
 #          echo "validate that check health api is healthy"
-#          echo "response=$(curl -s -o /dev/null -w "%{http_code}" ${{inputs.health-url}})" >> $GITHUB_OUTPUT
+#          echo "response=$(curl -s -o /dev/null -w "%{http_code}" ${{inputs.health_url}})" >> $GITHUB_OUTPUT
 #          if [ "$response" -ne 200 ]; then
 #            echo "Health API is not healthy. Status code: $response"
 #            echo "failing=$response" >> $GITHUB_OUTPUT
@@ -50,7 +56,7 @@ jobs:
 #        continue-on-error: true
 #        run: |
 #          echo "validate that check health api is healthy"
-#          echo "response=$(curl -s -o /dev/null -w "%{http_code}" ${{inputs.health-url}})" >> $GITHUB_OUTPUT
+#          echo "response=$(curl -s -o /dev/null -w "%{http_code}" ${{inputs.health_url}})" >> $GITHUB_OUTPUT
 #          if [ "$response" -ne 200 ]; then
 #            echo "Health API is not healthy. Status code: $response"
 #            echo "failing=$response" >> $GITHUB_OUTPUT
@@ -66,13 +72,13 @@ jobs:
 #            curl -X POST \
 #            -H "Content-Type: application/json" \
 #            -d "{\"repository\": \"${{github.repository}}\", \"status\": \"unhealthy\", \"response\": \"${{steps.validate-health.outputs.failing}}\" }" \
-#            ${{inputs.snow-dashboard-url}}
+#            ${{inputs.snow_dashboard_url}}
 #            exit 1
 #          fi
 #          curl -X POST \
 #          -H "Content-Type: application/json" \
 #          -d "{\"repository\": \"${{github.repository}}\", \"status\": \"healthy\", \"response\": \"${{steps.validate-health.outputs.response}}\" }" \
-#          http://${{inputs.snow-dashboard-url}}
+#          http://${{inputs.snow_dashboard_url}}
           
           
 # http://publish.localconnectorsapp.com/connectors/health
