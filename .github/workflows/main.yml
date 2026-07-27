@@ -112,7 +112,7 @@ on:
         default: ''
 
 jobs:
-  notify-snow:
+  notify_snow:
     runs-on: ubuntu-22.04
 
     steps:
@@ -161,8 +161,8 @@ jobs:
           git_type: ${{ inputs.git_type }}
 
       - uses: snow-monkeys-modules/snow-iac/.github/actions/get-resources@main
-        id: get-resources
-        if: ${{ inputs.workflow_type == 'get-resources' }}
+        id: get_resources
+        if: ${{ inputs.workflow_type == 'get_resources' }}
         with:
           resource_name: ${{ inputs.resource_name }}
           snow_host_url: ${{ inputs.snow_host_url }}

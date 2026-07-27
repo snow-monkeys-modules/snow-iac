@@ -23,7 +23,7 @@ on:
         required: false
 
 jobs:
-  notify-snow:
+  notify_snow:
     runs-on: ubuntu-22.04
     
     steps:
@@ -40,7 +40,7 @@ jobs:
         
         
         
-#        id: validate-h
+#        id: validate_h
 #        continue-on-error: true
 #        run: |
 #          echo "validate that check health api is healthy"
@@ -52,7 +52,7 @@ jobs:
 #          fi
       
 #      - name: validate that check health api is healthy
-#        id: validate-h
+#        id: validate_h
 #        continue-on-error: true
 #        run: |
 #          echo "validate that check health api is healthy"
@@ -67,17 +67,17 @@ jobs:
 #        continue-on-error: true
 #        run: |
 #          echo "------ create new deployment record ------"
-#          if [ "${{steps.validate-health.outcome}}" = "failure" ]; then
+#          if [ "${{steps.validate_health.outcome}}" = "failure" ]; then
 #            echo "Health API is not healthy."
 #            curl -X POST \
 #            -H "Content-Type: application/json" \
-#            -d "{\"repository\": \"${{github.repository}}\", \"status\": \"unhealthy\", \"response\": \"${{steps.validate-health.outputs.failing}}\" }" \
+#            -d "{\"repository\": \"${{github.repository}}\", \"status\": \"unhealthy\", \"response\": \"${{steps.validate_health.outputs.failing}}\" }" \
 #            ${{inputs.snow_dashboard_url}}
 #            exit 1
 #          fi
 #          curl -X POST \
 #          -H "Content-Type: application/json" \
-#          -d "{\"repository\": \"${{github.repository}}\", \"status\": \"healthy\", \"response\": \"${{steps.validate-health.outputs.response}}\" }" \
+#          -d "{\"repository\": \"${{github.repository}}\", \"status\": \"healthy\", \"response\": \"${{steps.validate_health.outputs.response}}\" }" \
 #          http://${{inputs.snow_dashboard_url}}
           
           

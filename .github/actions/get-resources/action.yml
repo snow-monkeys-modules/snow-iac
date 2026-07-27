@@ -22,13 +22,13 @@ on:
     outputs:
       response:
         description: 'The response from snow monkeys'
-        value: ${{ jobs.notify-snow.outputs.response }}
+        value: ${{ jobs.notify_snow.outputs.response }}
 
 jobs:
-  notify-snow:
+  notify_snow:
     runs-on: ubuntu-22.04
     outputs:
-      response: ${{ steps.get-resource.outputs.response }}
+      response: ${{ steps.get_resource.outputs.response }}
 
     steps:
       - name: get resource from snow monkeys
@@ -36,7 +36,7 @@ jobs:
           echo "get resource from snow monkeys"
 
       - name: Get resource from snow monkeys
-        id: get-resource
+        id: get_resource
         continue-on-error: true
         run: |
           echo "------ get resource name ------"
