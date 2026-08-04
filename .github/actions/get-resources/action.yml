@@ -1,48 +1,47 @@
 name: Get url from snow name and actor id
+description: Fetch a Snow resource URL by name and actor ID
+author: Yabin Monroy
 
-on:
-  workflow_call:
-    inputs:
-      snow_host_url:
-        required: false
-        type: string
-        default: 'snow-monkeys.com'
-      resource_name:
-        required: false
-        type: string
-        default: ''
-      actor_id:
-        required: false
-        type: string
-        default: ''
-      git_type:
-        required: false
-        type: string
-        default: ''
-    outputs:
-      response:
-        description: 'The response from snow monkeys'
-        value: ${{ jobs.notify_snow.outputs.response }}
+inputs:
+  snow_host_url:
+    required: false
+    description: 'Snow dashboard host URL'
+    default: 'snow-monkeys.com'
+  resource_name:
+    required: false
+    description: 'Snow resource name'
+    default: ''
+  actor_id:
+    required: false
+    description: 'Actor ID'
+    default: ''
+  git_type:
+    required: false
+    description: 'Git provider type'
+    default: ''
 
-jobs:
-  notify_snow:
-    runs-on: ubuntu-22.04
-    outputs:
-      response: ${{ steps.get_resource.outputs.response }}
+outputs:
+  response:
+    description: 'The response from snow monkeys'
+    value: ${{ steps.get_resource.outputs.response }}
 
-    steps:
-      - name: get resource from snow monkeys
-        run: |
-          echo "get resource from snow monkeys"
+runs:
+  using: composite
+  steps:
+    - name: get resource from snow monkeys
+      shell: bash
+      run: |
+        echo "get resource from snow monkeys"
 
-      - name: Get resource from snow monkeys
-        id: get_resource
-        continue-on-error: true
-        run: |
-          echo "------ get resource name ------"
-          RESPONSE=$(curl -s -X GET \
-          -H "Content-Type: application/json" \
-          ${{inputs.snow_host_url}}:8080/connectors/get-snow-url?snowName=${{inputs.resource_name}}&actorId=${{inputs.actor_id}}&gitType=${{inputs.git_type}}
-          echo "$RESPONSE"
-          NAME=$(echo "$RESPONSE" | jq -r '.url')
-          echo "response=$NAME" >> "$GITHUB_OUTPUT"
+    - name: Get resource from snow monkeys
+      id: get_resource
+      continue-on-error: true
+      shell: bash
+      run: |
+        echo "------ get resource name ------"
+        RESPONSE=$(curl -s -X GET \
+        -H "Content-Type: application/json" \
+        "${{ inputs.snow_host_url }}:8080/connectors/get-snow-url?snowName=${{ inputs.resource_name }}&actorId=${{ inputs.actor_id }}&gitType=${{ inputs.git_type }}")
+        echo "$RESPONSE"
+        NAME=$(echo "$RESPONSE" | jq -r '.url')
+        echo "response=$NAME" >> "$GITHUB_OUTPUT"

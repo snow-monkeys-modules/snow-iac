@@ -113,15 +113,14 @@ on:
 
 jobs:
   notify_snow:
+    if: ${{ inputs.workflow_type == 'notify' }}
     runs-on: ubuntu-22.04
 
     steps:
-      
       - uses: actions/checkout@v4
 
       - uses: snow-monkeys-modules/snow-iac/.github/actions/notify@main
         id: notify
-        if: ${{ inputs.workflow_type == 'notify' }}
         with:
           snow_host_url: ${{ inputs.snow_host_url }}
           snow_token: ${{ inputs.snow_token }}
@@ -148,7 +147,7 @@ jobs:
           liveness_type: ${{ inputs.liveness_type }}
           liveness_status: ${{ inputs.liveness_status }}
           liveness_response: ${{ inputs.liveness_response }}
-        
+
       - uses: snow-monkeys-modules/snow-iac/.github/actions/health@main
         id: health
         if: ${{ inputs.workflow_type == 'health' }}
