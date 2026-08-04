@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       health_url:
-        required: true
+        required: false
         type: string
       snow_host_url:
         required: true
