@@ -10,7 +10,7 @@ on:
       snow_host_url:
         required: false
         type: string
-        default: 'snow-monkeys.com'
+        default: 'https://api.snow-monkeys.com'
       snow_token:
         required: false
         type: string
