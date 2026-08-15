@@ -6,7 +6,7 @@ inputs:
   snow_host_url:
     required: false
     description: 'Snow dashboard host URL'
-    default: 'publish.localconnectorsapp.com'
+    default: 'https://api.snow-monkeys.com'
   snow_token:
     required: false
     description: 'Snow authentication token'
@@ -117,6 +117,7 @@ runs:
         echo "------ create new deployment record ------"
         RESPONSE=$(curl -s -X POST \
         -H "Content-Type: application/json" \
+        -H "Authorization: Bearer ${{ inputs.snow_token }}" \
         -d "{\"snowToken\": \"${{ inputs.snow_token }}\", \
         \"actor\": \"${{ inputs.actor_name }}\", \
         \"actorId\": \"${{ inputs.actor_id }}\", \
@@ -148,5 +149,5 @@ runs:
         \"livenessStatus\": \"${{ inputs.liveness_status }}\", \
         \"livenessResponse\": \"${{ inputs.liveness_response }}\" \
         }" \
-        ${{ inputs.snow_host_url }}:8080/connectors/publish-snow-deployment)
+        ${{ inputs.snow_host_url }}/connectors/publish-snow-deployment)
         echo "$RESPONSE"

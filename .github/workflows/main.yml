@@ -11,10 +11,6 @@ on:
         required: false
         type: string
         default: 'https://api.snow-monkeys.com'
-      snow_token:
-        required: false
-        type: string
-        default: 'snow-123'
       provider:
         required: false
         type: string
@@ -110,6 +106,9 @@ on:
         required: false
         type: string
         default: ''
+    secrets:
+      snow_token:
+        required: true
 
 jobs:
   notify_snow:
@@ -123,7 +122,7 @@ jobs:
         id: notify
         with:
           snow_host_url: ${{ inputs.snow_host_url }}
-          snow_token: ${{ inputs.snow_token }}
+          snow_token: ${{ secrets.snow_token }}
           provider:  ${{ inputs.provider }}
           name: ${{ inputs.name }}
           type: ${{ inputs.type }}
@@ -155,10 +154,11 @@ jobs:
           health_url: ${{ inputs.health_url }}
           snow_host_url: ${{ inputs.snow_host_url }}
           snow_name: ${{ inputs.name }}
-          snow_token: ${{ inputs.snow_token }}
+          snow_token: ${{ secrets.snow_token }}
           actor_id: ${{ inputs.actor_id }}
           git_type: ${{ inputs.git_type }}
 
+      # never used
       - uses: snow-monkeys-modules/snow-iac/.github/actions/get-resources@main
         id: get_resources
         if: ${{ inputs.workflow_type == 'get_resources' }}
