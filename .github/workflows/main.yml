@@ -152,9 +152,13 @@ jobs:
           liveness_status: ${{ inputs.liveness_status }}
           liveness_response: ${{ inputs.liveness_response }}
 
+  health_snow:
+    if: ${{ inputs.workflow_type == 'health' }}
+    runs-on: ubuntu-22.04
+
+    steps:
       - uses: snow-monkeys-modules/snow-iac/.github/actions/health@main
         id: health
-        if: ${{ inputs.workflow_type == 'health' }}
         with:
           health_url: ${{ inputs.health_url }}
           snow_host_url: ${{ inputs.snow_host_url }}
@@ -163,10 +167,13 @@ jobs:
           actor_id: ${{ inputs.actor_id }}
           git_type: ${{ inputs.git_type }}
 
-      # never used
+  get_resources_snow:
+    if: ${{ inputs.workflow_type == 'get_resources' }}
+    runs-on: ubuntu-22.04
+
+    steps:
       - uses: snow-monkeys-modules/snow-iac/.github/actions/get-resources@main
         id: get_resources
-        if: ${{ inputs.workflow_type == 'get_resources' }}
         with:
           resource_name: ${{ inputs.resource_name }}
           snow_host_url: ${{ inputs.snow_host_url }}
