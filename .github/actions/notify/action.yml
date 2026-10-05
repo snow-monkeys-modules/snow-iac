@@ -45,6 +45,10 @@ inputs:
     required: false
     description: 'Deployment URL'
     default: ''
+  terraform_output:
+    required: false
+    description: 'Terraform outputs as JSON'
+    default: ''
   url_path:
     required: false
     description: 'URL path suffix'
@@ -113,41 +117,105 @@ runs:
     - name: Notify deployment
       continue-on-error: true
       shell: bash
+      env:
+        SNOW_TOKEN: ${{ inputs.snow_token }}
+        ACTOR_NAME: ${{ inputs.actor_name }}
+        ACTOR_ID: ${{ inputs.actor_id }}
+        GIT_TYPE: ${{ inputs.git_type }}
+        ACTOR_EMAIL: ${{ github.actor }}
+        SNOW_TYPE: ${{ inputs.type }}
+        SHA: ${{ github.sha }}
+        SNOW_NAME: ${{ inputs.name }}
+        PROVIDER: ${{ inputs.provider }}
+        REPOSITORY: ${{ github.repository }}
+        REPOSITORY_OWNER: ${{ github.repository_owner }}
+        STATUS: ${{ inputs.status }}
+        PAYLOAD: ${{ inputs.payload }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        URL: ${{ inputs.url }}
+        URL_PATH: ${{ inputs.url_path }}
+        PORT: ${{ inputs.port }}
+        IMAGE: ${{ inputs.image }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
+        REGISTRY: ${{ inputs.registry }}
+        NOTES: ${{ inputs.notes }}
+        EXTRAS: ${{ inputs.extras }}
+        HEALTH_URL: ${{ inputs.health_url }}
+        HEALTH_CHECK_TIME: ${{ inputs.health_check_time }}
+        LIVENESS_TYPE: ${{ inputs.liveness_type }}
+        LIVENESS_STATUS: ${{ inputs.liveness_status }}
+        LIVENESS_RESPONSE: ${{ inputs.liveness_response }}
+        TERRAFORM_OUTPUT: ${{ inputs.terraform_output }}
+        SNOW_HOST_URL: ${{ inputs.snow_host_url }}
       run: |
         echo "------ create new deployment record ------"
+        BODY=$(jq -n \
+          --arg snowToken "$SNOW_TOKEN" \
+          --arg actor "$ACTOR_NAME" \
+          --arg actorId "$ACTOR_ID" \
+          --arg gitType "$GIT_TYPE" \
+          --arg email "${ACTOR_EMAIL}@users.noreply.github.com" \
+          --arg snowType "$SNOW_TYPE" \
+          --arg sha "$SHA" \
+          --arg snowName "$SNOW_NAME" \
+          --arg provider "$PROVIDER" \
+          --arg repository "$REPOSITORY" \
+          --arg repositoryOwner "$REPOSITORY_OWNER" \
+          --arg status "$STATUS" \
+          --arg payload "$PAYLOAD" \
+          --arg environment "$ENVIRONMENT" \
+          --arg url "$URL" \
+          --arg urlPath "$URL_PATH" \
+          --arg tabName "Main Tab" \
+          --arg tabId "1" \
+          --arg port "$PORT" \
+          --arg image "$IMAGE" \
+          --arg imageTag "$IMAGE_TAG" \
+          --arg registry "$REGISTRY" \
+          --arg notes "$NOTES" \
+          --arg extras "$EXTRAS" \
+          --arg description "" \
+          --arg healthCheckUrl "$HEALTH_URL" \
+          --arg healthCheckTime "$HEALTH_CHECK_TIME" \
+          --arg livenessType "$LIVENESS_TYPE" \
+          --arg livenessStatus "$LIVENESS_STATUS" \
+          --arg livenessResponse "$LIVENESS_RESPONSE" \
+          --arg terraformOutput "$TERRAFORM_OUTPUT" \
+          '{
+            snowToken: $snowToken,
+            actor: $actor,
+            actorId: $actorId,
+            gitType: $gitType,
+            email: $email,
+            snowType: $snowType,
+            sha: $sha,
+            snowName: $snowName,
+            provider: $provider,
+            repository: $repository,
+            repositoryOwner: $repositoryOwner,
+            status: $status,
+            payload: $payload,
+            environment: $environment,
+            url: $url,
+            urlPath: $urlPath,
+            tabName: $tabName,
+            tabId: $tabId,
+            port: $port,
+            image: $image,
+            imageTag: $imageTag,
+            registry: $registry,
+            notes: $notes,
+            extras: $extras,
+            description: $description,
+            healthCheckUrl: $healthCheckUrl,
+            healthCheckTime: $healthCheckTime,
+            livenessType: $livenessType,
+            livenessStatus: $livenessStatus,
+            livenessResponse: $livenessResponse
+          } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)')
         RESPONSE=$(curl -s -X POST \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer ${{ inputs.snow_token }}" \
-        -d "{\"snowToken\": \"${{ inputs.snow_token }}\", \
-        \"actor\": \"${{ inputs.actor_name }}\", \
-        \"actorId\": \"${{ inputs.actor_id }}\", \
-        \"gitType\": \"${{ inputs.git_type }}\", \
-        \"email\": \"${{ github.actor }}@users.noreply.github.com\", \
-        \"snowType\": \"${{ inputs.type }}\", \
-        \"sha\": \"${{ github.sha }}\", \
-        \"snowName\": \"${{ inputs.name }}\", \
-        \"provider\": \"${{ inputs.provider }}\", \
-        \"repository\": \"${{ github.repository }}\", \
-        \"repositoryOwner\": \"${{ github.repository_owner }}\", \
-        \"status\": \"${{ inputs.status }}\", \
-        \"payload\": \"${{ inputs.payload }}\", \
-        \"environment\": \"${{ inputs.environment }}\", \
-        \"url\": \"${{ inputs.url }}\", \
-        \"urlPath\": \"${{ inputs.url_path }}\", \
-        \"tabName\": \"Main Tab\", \
-        \"tabId\": \"1\", \
-        \"port\": \"${{ inputs.port }}\", \
-        \"image\": \"${{ inputs.image }}\", \
-        \"imageTag\": \"${{ inputs.image_tag }}\", \
-        \"registry\": \"${{ inputs.registry }}\", \
-        \"notes\": \"${{ inputs.notes }}\", \
-        \"extras\": \"${{ inputs.extras }}\", \
-        \"description\": \"${{ inputs.description }}\", \
-        \"healthCheckUrl\": \"${{ inputs.health_url }}\", \
-        \"healthCheckTime\": \"${{ inputs.health_check_time }}\", \
-        \"livenessType\": \"${{ inputs.liveness_type }}\", \
-        \"livenessStatus\": \"${{ inputs.liveness_status }}\", \
-        \"livenessResponse\": \"${{ inputs.liveness_response }}\" \
-        }" \
-        ${{ inputs.snow_host_url }}/connectors/publish-snow-deployment)
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${SNOW_TOKEN}" \
+          -d "$BODY" \
+          "${SNOW_HOST_URL}/connectors/publish-snow-deployment")
         echo "$RESPONSE"
