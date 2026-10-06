@@ -11,6 +11,10 @@ inputs:
     required: false
     description: 'Snow authentication token'
     default: 'snow-123'
+  snow_token_pipeline:
+    required: false
+    description: 'Snow pipeline authentication token'
+    default: ''
   provider:
     required: false
     description: 'Cloud provider (e.g. local, aws, gcp)'
@@ -118,7 +122,7 @@ runs:
       continue-on-error: true
       shell: bash
       env:
-        SNOW_TOKEN: ${{ inputs.snow_token }}
+        SNOW_TOKEN_PIPELINE: ${{ inputs.snow_token_pipeline }}
         ACTOR_NAME: ${{ inputs.actor_name }}
         ACTOR_ID: ${{ inputs.actor_id }}
         GIT_TYPE: ${{ inputs.git_type }}
@@ -150,7 +154,6 @@ runs:
       run: |
         echo "------ create new deployment record ------"
         BODY=$(jq -n \
-          --arg snowToken "$SNOW_TOKEN" \
           --arg actor "$ACTOR_NAME" \
           --arg actorId "$ACTOR_ID" \
           --arg gitType "$GIT_TYPE" \
@@ -182,7 +185,6 @@ runs:
           --arg livenessResponse "$LIVENESS_RESPONSE" \
           --arg terraformOutput "$TERRAFORM_OUTPUT" \
           '{
-            snowToken: $snowToken,
             actor: $actor,
             actorId: $actorId,
             gitType: $gitType,
@@ -215,7 +217,7 @@ runs:
           } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)')
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${SNOW_TOKEN}" \
+          -H "Authorization: Bearer ${SNOW_TOKEN_PIPELINE}" \
           -d "$BODY" \
           "${SNOW_HOST_URL}/connectors/publish-snow-deployment")
         echo "$RESPONSE"
