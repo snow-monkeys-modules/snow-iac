@@ -115,6 +115,10 @@ on:
         required: false
       snow_token_pipeline:
         required: true
+    outputs:
+      response:
+        description: 'Resolved host URL or IP from get_resources'
+        value: ${{ jobs.get_resources_snow.outputs.response }}
 
 jobs:
   # Notify Snow
@@ -159,6 +163,8 @@ jobs:
   get_resources_snow:
     if: ${{ inputs.workflow_type == 'get_resources' }}
     runs-on: ubuntu-22.04
+    outputs:
+      response: ${{ steps.get_resources.outputs.response }}
 
     steps:
 
