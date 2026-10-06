@@ -6,10 +6,10 @@ inputs:
   snow_host_url:
     required: false
     description: 'Snow dashboard host URL'
-    default: 'snow-monkeys.com'
+    default: 'https://api.snow-monkeys.com'
   resource_name:
     required: false
-    description: 'Snow resource name'
+    description: 'Snow resource name, hostname, or IP'
     default: ''
   actor_id:
     required: false
@@ -19,29 +19,46 @@ inputs:
     required: false
     description: 'Git provider type'
     default: ''
+  snow_token_pipeline:
+    required: false
+    description: 'Snow API Bearer token'
+    default: ''
 
 outputs:
   response:
-    description: 'The response from snow monkeys'
+    description: 'Resolved host URL or IP'
     value: ${{ steps.get_resource.outputs.response }}
 
 runs:
   using: composite
   steps:
-    - name: get resource from snow monkeys
-      shell: bash
-      run: |
-        echo "get resource from snow monkeys"
-
     - name: Get resource from snow monkeys
       id: get_resource
-      continue-on-error: true
       shell: bash
+      env:
+        HOST: ${{ inputs.resource_name }}
+        SNOW_HOST_URL: ${{ inputs.snow_host_url }}
+        ACTOR_ID: ${{ inputs.actor_id }}
+        GIT_TYPE: ${{ inputs.git_type }}
+        SNOW_TOKEN_PIPELINE: ${{ inputs.snow_token_pipeline }}
       run: |
         echo "------ get resource name ------"
-        RESPONSE=$(curl -s -X GET \
-        -H "Content-Type: application/json" \
-        "${{ inputs.snow_host_url }}:8080/connectors/get-snow-url?snowName=${{ inputs.resource_name }}&actorId=${{ inputs.actor_id }}&gitType=${{ inputs.git_type }}")
-        echo "$RESPONSE"
-        NAME=$(echo "$RESPONSE" | jq -r '.url')
-        echo "response=$NAME" >> "$GITHUB_OUTPUT"
+        if [[ ! "$SNOW_HOST_URL" =~ ^https?:// ]] && [[ "$SNOW_HOST_URL" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          SNOW_HOST_URL="https://$SNOW_HOST_URL"
+        fi
+        if [[ "$HOST" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "host is an IP, using directly"
+          echo "response=$HOST" >> "$GITHUB_OUTPUT"
+        else
+          RESPONSE=$(curl -s -X GET \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $SNOW_TOKEN_PIPELINE" \
+            "$SNOW_HOST_URL/connectors/get-snow-url?snowName=$HOST&actorId=$ACTOR_ID&gitType=$GIT_TYPE")
+          echo "$RESPONSE"
+          NAME=$(echo "$RESPONSE" | jq -r '.url // empty')
+          if [ -z "$NAME" ] || [ "$NAME" = "null" ]; then
+            echo "::error::Snow API did not return a host for $HOST"
+            exit 1
+          fi
+          echo "response=$NAME" >> "$GITHUB_OUTPUT"
+        fi

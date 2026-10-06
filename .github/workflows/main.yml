@@ -30,7 +30,7 @@ on:
       git_type:
         required: false
         type: string
-        default: ''
+        default: 'github'
       type:
         required: false
         type: string
@@ -117,12 +117,12 @@ on:
         required: true
 
 jobs:
+  # Notify Snow
   notify_snow:
     if: ${{ inputs.workflow_type == 'notify' }}
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
 
       - uses: snow-monkeys-modules/snow-iac/.github/actions/notify@main
         id: notify
@@ -154,27 +154,14 @@ jobs:
           liveness_type: ${{ inputs.liveness_type }}
           liveness_status: ${{ inputs.liveness_status }}
           liveness_response: ${{ inputs.liveness_response }}
-
-  health_snow:
-    if: ${{ inputs.workflow_type == 'health' }}
-    runs-on: ubuntu-22.04
-
-    steps:
-      - uses: snow-monkeys-modules/snow-iac/.github/actions/health@main
-        id: health
-        with:
-          health_url: ${{ inputs.health_url }}
-          snow_host_url: ${{ inputs.snow_host_url }}
-          snow_name: ${{ inputs.name }}
-          snow_token: ${{ secrets.snow_token }}
-          actor_id: ${{ inputs.actor_id }}
-          git_type: ${{ inputs.git_type }}
-
+  
+  # Get Resources Snow
   get_resources_snow:
     if: ${{ inputs.workflow_type == 'get_resources' }}
     runs-on: ubuntu-22.04
 
     steps:
+
       - uses: snow-monkeys-modules/snow-iac/.github/actions/get-resources@main
         id: get_resources
         with:
@@ -182,3 +169,4 @@ jobs:
           snow_host_url: ${{ inputs.snow_host_url }}
           actor_id: ${{ inputs.actor_id }}
           git_type: ${{ inputs.git_type }}
+          snow_token_pipeline: ${{ secrets.snow_token_pipeline }}
