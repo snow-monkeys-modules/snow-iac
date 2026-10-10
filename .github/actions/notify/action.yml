@@ -53,6 +53,18 @@ inputs:
     required: false
     description: 'Terraform outputs as JSON'
     default: ''
+  terraform_vars:
+    required: false
+    description: 'Terraform variables'
+    default: ''
+  docker_output:
+    required: false
+    description: 'Docker outputs as JSON'
+    default: ''
+  docker_vars:
+    required: false
+    description: 'Docker variables'
+    default: ''
   url_path:
     required: false
     description: 'URL path suffix'
@@ -150,6 +162,9 @@ runs:
         LIVENESS_STATUS: ${{ inputs.liveness_status }}
         LIVENESS_RESPONSE: ${{ inputs.liveness_response }}
         TERRAFORM_OUTPUT: ${{ inputs.terraform_output }}
+        TERRAFORM_VARS: ${{ inputs.terraform_vars }}
+        DOCKER_OUTPUT: ${{ inputs.docker_output }}
+        DOCKER_VARS: ${{ inputs.docker_vars }}
         SNOW_HOST_URL: ${{ inputs.snow_host_url }}
       run: |
         echo "------ create new deployment record ------"
@@ -184,6 +199,9 @@ runs:
           --arg livenessStatus "$LIVENESS_STATUS" \
           --arg livenessResponse "$LIVENESS_RESPONSE" \
           --arg terraformOutput "$TERRAFORM_OUTPUT" \
+          --arg terraformVars "$TERRAFORM_VARS" \
+          --arg dockerOutput "$DOCKER_OUTPUT" \
+          --arg dockerVars "$DOCKER_VARS" \
           '{
             actor: $actor,
             actorId: $actorId,
@@ -214,7 +232,10 @@ runs:
             livenessType: $livenessType,
             livenessStatus: $livenessStatus,
             livenessResponse: $livenessResponse
-          } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)')
+          } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)
+            + (if $terraformVars == "" then {} else {terraformVars: $terraformVars} end)
+            + (if $dockerOutput == "" then {} else {dockerOutput: ($dockerOutput | fromjson)} end)
+            + (if $dockerVars == "" then {} else {dockerVars: $dockerVars} end)')
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer ${SNOW_TOKEN_PIPELINE}" \

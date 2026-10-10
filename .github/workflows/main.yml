@@ -50,6 +50,18 @@ on:
         required: false
         type: string
         default: ''
+      terraform_vars:
+        required: false
+        type: string
+        default: ''
+      docker_output:
+        required: false
+        type: string
+        default: ''
+      docker_vars:
+        required: false
+        type: string
+        default: ''
       url_path:
         required: false
         type: string
@@ -144,6 +156,9 @@ jobs:
           metadata: ${{ inputs.metadata }}
           url: ${{ inputs.url }}
           terraform_output: ${{ inputs.terraform_output }}
+          terraform_vars: ${{ inputs.terraform_vars }}
+          docker_output: ${{ inputs.docker_output }}
+          docker_vars: ${{ inputs.docker_vars }}
           url_path: ${{ inputs.url_path }}
           port: ${{ inputs.port }}
           image: ${{ inputs.image }}
