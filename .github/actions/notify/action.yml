@@ -63,7 +63,7 @@ inputs:
     default: ''
   docker_vars:
     required: false
-    description: 'Docker variables'
+    description: 'Compose service fields as JSON'
     default: ''
   url_path:
     required: false
@@ -235,7 +235,7 @@ runs:
           } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)
             + (if $terraformVars == "" then {} else {terraformVars: $terraformVars} end)
             + (if $dockerOutput == "" then {} else {dockerOutput: ($dockerOutput | fromjson)} end)
-            + (if $dockerVars == "" then {} else {dockerVars: $dockerVars} end)')
+            + (if $dockerVars == "" then {} else {dockerVars: ($dockerVars | fromjson)} end)')
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer ${SNOW_TOKEN_PIPELINE}" \
