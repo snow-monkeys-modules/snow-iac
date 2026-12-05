@@ -168,74 +168,101 @@ runs:
         SNOW_HOST_URL: ${{ inputs.snow_host_url }}
       run: |
         echo "------ create new deployment record ------"
-        BODY=$(jq -n \
-          --arg actor "$ACTOR_NAME" \
-          --arg actorId "$ACTOR_ID" \
-          --arg gitType "$GIT_TYPE" \
-          --arg email "${ACTOR_EMAIL}@users.noreply.github.com" \
-          --arg snowType "$SNOW_TYPE" \
-          --arg sha "$SHA" \
-          --arg snowName "$SNOW_NAME" \
-          --arg provider "$PROVIDER" \
-          --arg repository "$REPOSITORY" \
-          --arg repositoryOwner "$REPOSITORY_OWNER" \
-          --arg status "$STATUS" \
-          --arg payload "$PAYLOAD" \
-          --arg environment "$ENVIRONMENT" \
-          --arg url "$URL" \
-          --arg urlPath "$URL_PATH" \
-          --arg tabName "Main Tab" \
-          --arg tabId "1" \
-          --arg port "$PORT" \
-          --arg image "$IMAGE" \
-          --arg imageTag "$IMAGE_TAG" \
-          --arg registry "$REGISTRY" \
-          --arg notes "$NOTES" \
-          --arg extras "$EXTRAS" \
-          --arg description "" \
-          --arg healthCheckUrl "$HEALTH_URL" \
-          --arg healthCheckTime "$HEALTH_CHECK_TIME" \
-          --arg livenessType "$LIVENESS_TYPE" \
-          --arg livenessStatus "$LIVENESS_STATUS" \
-          --arg livenessResponse "$LIVENESS_RESPONSE" \
-          --arg terraformOutput "$TERRAFORM_OUTPUT" \
-          --arg terraformVars "$TERRAFORM_VARS" \
-          --arg dockerOutput "$DOCKER_OUTPUT" \
-          --arg dockerVars "$DOCKER_VARS" \
-          '{
-            actor: $actor,
-            actorId: $actorId,
-            gitType: $gitType,
-            email: $email,
-            snowType: $snowType,
-            sha: $sha,
-            snowName: $snowName,
-            provider: $provider,
-            repository: $repository,
-            repositoryOwner: $repositoryOwner,
-            status: $status,
-            payload: $payload,
-            environment: $environment,
-            url: $url,
-            urlPath: $urlPath,
-            tabName: $tabName,
-            tabId: $tabId,
-            port: $port,
-            image: $image,
-            imageTag: $imageTag,
-            registry: $registry,
-            notes: $notes,
-            extras: $extras,
-            description: $description,
-            healthCheckUrl: $healthCheckUrl,
-            healthCheckTime: $healthCheckTime,
-            livenessType: $livenessType,
-            livenessStatus: $livenessStatus,
-            livenessResponse: $livenessResponse
-          } + (if $terraformOutput == "" then {} else {terraformOutput: ($terraformOutput | fromjson)} end)
-            + (if $terraformVars == "" then {} else {terraformVars: $terraformVars} end)
-            + (if $dockerOutput == "" then {} else {dockerOutput: ($dockerOutput | fromjson)} end)
-            + (if $dockerVars == "" then {} else {dockerVars: ($dockerVars | fromjson)} end)')
+        # local-mac has ruby. local-ubuntu has python3. Neither has jq.
+        if command -v python3 >/dev/null 2>&1; then
+          BODY=$(python3 -c 'import json,os
+def e(n):
+    return os.environ.get(n) or ""
+body={
+  "actor": e("ACTOR_NAME"),
+  "actorId": e("ACTOR_ID"),
+  "gitType": e("GIT_TYPE"),
+  "email": e("ACTOR_EMAIL")+"@users.noreply.github.com",
+  "snowType": e("SNOW_TYPE"),
+  "sha": e("SHA"),
+  "snowName": e("SNOW_NAME"),
+  "provider": e("PROVIDER"),
+  "repository": e("REPOSITORY"),
+  "repositoryOwner": e("REPOSITORY_OWNER"),
+  "status": e("STATUS"),
+  "payload": e("PAYLOAD"),
+  "environment": e("ENVIRONMENT"),
+  "url": e("URL"),
+  "urlPath": e("URL_PATH"),
+  "tabName": "Main Tab",
+  "tabId": "1",
+  "port": e("PORT"),
+  "image": e("IMAGE"),
+  "imageTag": e("IMAGE_TAG"),
+  "registry": e("REGISTRY"),
+  "notes": e("NOTES"),
+  "extras": e("EXTRAS"),
+  "description": "",
+  "healthCheckUrl": e("HEALTH_URL"),
+  "healthCheckTime": e("HEALTH_CHECK_TIME"),
+  "livenessType": e("LIVENESS_TYPE"),
+  "livenessStatus": e("LIVENESS_STATUS"),
+  "livenessResponse": e("LIVENESS_RESPONSE"),
+}
+def add_json(key, raw):
+    if raw!="":
+        body[key]=json.loads(raw)
+def add_str(key, raw):
+    if raw!="":
+        body[key]=raw
+add_json("terraformOutput", e("TERRAFORM_OUTPUT"))
+add_str("terraformVars", e("TERRAFORM_VARS"))
+add_json("dockerOutput", e("DOCKER_OUTPUT"))
+add_json("dockerVars", e("DOCKER_VARS"))
+print(json.dumps(body, separators=(",", ":")))')
+        elif command -v ruby >/dev/null 2>&1; then
+          BODY=$(ruby -rjson -e 'def e(n); ENV[n].to_s; end
+body={
+  "actor"=>e("ACTOR_NAME"),
+  "actorId"=>e("ACTOR_ID"),
+  "gitType"=>e("GIT_TYPE"),
+  "email"=>e("ACTOR_EMAIL")+"@users.noreply.github.com",
+  "snowType"=>e("SNOW_TYPE"),
+  "sha"=>e("SHA"),
+  "snowName"=>e("SNOW_NAME"),
+  "provider"=>e("PROVIDER"),
+  "repository"=>e("REPOSITORY"),
+  "repositoryOwner"=>e("REPOSITORY_OWNER"),
+  "status"=>e("STATUS"),
+  "payload"=>e("PAYLOAD"),
+  "environment"=>e("ENVIRONMENT"),
+  "url"=>e("URL"),
+  "urlPath"=>e("URL_PATH"),
+  "tabName"=>"Main Tab",
+  "tabId"=>"1",
+  "port"=>e("PORT"),
+  "image"=>e("IMAGE"),
+  "imageTag"=>e("IMAGE_TAG"),
+  "registry"=>e("REGISTRY"),
+  "notes"=>e("NOTES"),
+  "extras"=>e("EXTRAS"),
+  "description"=>"",
+  "healthCheckUrl"=>e("HEALTH_URL"),
+  "healthCheckTime"=>e("HEALTH_CHECK_TIME"),
+  "livenessType"=>e("LIVENESS_TYPE"),
+  "livenessStatus"=>e("LIVENESS_STATUS"),
+  "livenessResponse"=>e("LIVENESS_RESPONSE"),
+}
+def add_json(body, key, raw)
+  body[key]=JSON.parse(raw) unless raw.empty?
+end
+def add_str(body, key, raw)
+  body[key]=raw unless raw.empty?
+end
+add_json(body, "terraformOutput", e("TERRAFORM_OUTPUT"))
+add_str(body, "terraformVars", e("TERRAFORM_VARS"))
+add_json(body, "dockerOutput", e("DOCKER_OUTPUT"))
+add_json(body, "dockerVars", e("DOCKER_VARS"))
+print JSON.generate(body)')
+        else
+          echo "::error::python3 or ruby is required to build the Snow notify body"
+          exit 1
+        fi
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer ${SNOW_TOKEN_PIPELINE}" \

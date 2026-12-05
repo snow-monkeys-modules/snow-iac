@@ -75,7 +75,32 @@ runs:
             "$API_URL")
           echo "------ response ------"
           echo "$RESPONSE"
-          NAME=$(echo "$RESPONSE" | jq -r '.url // empty')
+          # local-mac has ruby. local-ubuntu has python3. Neither has jq.
+          if command -v python3 >/dev/null 2>&1; then
+            NAME=$(printf '%s' "$RESPONSE" | python3 -c 'import json,sys
+raw=sys.stdin.read()
+try:
+    data=json.loads(raw) if raw.strip() else {}
+except Exception:
+    data={}
+url=data.get("url") if isinstance(data, dict) else None
+if isinstance(url, str):
+    sys.stdout.write(url)
+elif url is not None:
+    sys.stdout.write(str(url))')
+          elif command -v ruby >/dev/null 2>&1; then
+            NAME=$(printf '%s' "$RESPONSE" | ruby -rjson -e 'raw=STDIN.read
+begin
+  data=raw.strip.empty? ? {} : JSON.parse(raw)
+rescue
+  data={}
+end
+url=data.is_a?(Hash) ? data["url"] : nil
+print url.to_s unless url.nil?')
+          else
+            echo "::error::python3 or ruby is required to read the Snow API response"
+            exit 1
+          fi
           if [ -z "$NAME" ] || [ "$NAME" = "null" ]; then
             echo "::error::Snow API did not return a host for $HOST"
             exit 1

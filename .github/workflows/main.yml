@@ -11,6 +11,8 @@ on:
         required: false
         type: string
         default: 'https://api.snow-monkeys.com'
+      # local-mac and local-ubuntu select the matching self-hosted runner.
+      # Any other provider stays on the GitHub-hosted Ubuntu runner.
       provider:
         required: false
         type: string
@@ -136,7 +138,7 @@ jobs:
   # Notify Snow
   notify_snow:
     if: ${{ inputs.workflow_type == 'notify' }}
-    runs-on: ubuntu-22.04
+    runs-on: ${{ fromJSON((inputs.provider == 'local-mac' || inputs.provider == 'local-ubuntu') && format('["self-hosted","{0}"]', inputs.provider) || '["ubuntu-22.04"]') }}
 
     steps:
 
@@ -177,7 +179,7 @@ jobs:
   # Get Resources Snow
   get_resources_snow:
     if: ${{ inputs.workflow_type == 'get_resources' }}
-    runs-on: ubuntu-22.04
+    runs-on: ${{ fromJSON((inputs.provider == 'local-mac' || inputs.provider == 'local-ubuntu') && format('["self-hosted","{0}"]', inputs.provider) || '["ubuntu-22.04"]') }}
     outputs:
       response: ${{ steps.get_resources.outputs.response }}
 
