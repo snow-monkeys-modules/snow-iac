@@ -63,6 +63,12 @@ runs:
           echo "------ response ------"
           echo "$HOST"
           echo "response=$HOST" >> "$GITHUB_OUTPUT"
+        elif [ -z "$SNOW_TOKEN_PIPELINE" ]; then
+          echo "------ api call ------"
+          echo "skipped, snow_token_pipeline is not provided"
+          echo "------ response ------"
+          echo "$HOST"
+          echo "response=$HOST" >> "$GITHUB_OUTPUT"
         else
           API_URL="$SNOW_HOST_URL/connectors/get-snow-url?snowName=$HOST&actorId=$ACTOR_ID&gitType=$GIT_TYPE"
           echo "------ api call ------"

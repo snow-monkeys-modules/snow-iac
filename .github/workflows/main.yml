@@ -127,8 +127,8 @@ on:
     secrets:
       snow_token:
         required: false
-      snow_token_pipeline:
-        required: true
+      snow_token_pipeline: # optional. If it is not provided, the results are not published into the snow-monkeys dashboard. The GitHub workflow is completed in success.
+        required: false
     outputs:
       response:
         description: 'Resolved host URL or IP from get_resources'
@@ -137,7 +137,7 @@ on:
 jobs:
   # Notify Snow
   notify_snow:
-    if: ${{ inputs.workflow_type == 'notify' }}
+    if: ${{ inputs.workflow_type == 'notify' && secrets.snow_token_pipeline != '' }}
     runs-on: ${{ fromJSON((inputs.provider == 'local-mac' || inputs.provider == 'local-ubuntu') && format('["self-hosted","{0}"]', inputs.provider) || '["ubuntu-22.04"]') }}
 
     steps:
@@ -178,7 +178,7 @@ jobs:
   
   # Get Resources Snow
   get_resources_snow:
-    if: ${{ inputs.workflow_type == 'get_resources' }}
+    if: ${{ inputs.workflow_type == 'get_resources' && secrets.snow_token_pipeline != '' }}
     runs-on: ${{ fromJSON((inputs.provider == 'local-mac' || inputs.provider == 'local-ubuntu') && format('["self-hosted","{0}"]', inputs.provider) || '["ubuntu-22.04"]') }}
     outputs:
       response: ${{ steps.get_resources.outputs.response }}
